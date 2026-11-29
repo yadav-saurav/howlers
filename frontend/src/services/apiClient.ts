@@ -1,6 +1,7 @@
 import { useAuthStore } from '@/store/authStore';
 import type { ApiErrorBody, AuthResponse } from '@/types/api';
 import { ApiError } from './apiError';
+import { untilAwake } from './wake';
 
 export const API_BASE = '/api/v1';
 
@@ -52,7 +53,8 @@ export function refreshSession(): Promise<boolean> {
   if (!refreshInFlight) {
     refreshInFlight = (async () => {
       try {
-        const res = await fetch(`${API_BASE}/auth/refresh`, { method: 'POST', credentials: 'include' });
+        // While the server is starting, wait for it: failing here would sign the person out.
+        const res = await untilAwake(() => fetch(`${API_BASE}/auth/refresh`, { method: 'POST', credentials: 'include' }));
         if (!res.ok) {
           useAuthStore.getState().clear();
           return false;
@@ -83,13 +85,14 @@ async function send(path: string, opts: RequestOptions): Promise<Response> {
     body = JSON.stringify(opts.body);
   }
   try {
-    return await fetch(buildUrl(path, opts.query), {
+    // A request that reaches the gateway while the server is starting is retried until the server answers.
+    return await untilAwake(() => fetch(buildUrl(path, opts.query), {
       method: opts.method ?? 'GET',
       headers,
       body,
       credentials: 'include',
       signal: opts.signal,
-    });
+    }), Date.now, (opts.method ?? 'GET') === 'GET');
   } catch (e) {
     if (e instanceof DOMException && e.name === 'AbortError') throw e;
     throw ApiError.network();
