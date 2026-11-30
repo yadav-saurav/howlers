@@ -242,7 +242,7 @@ export function Composer({
                   addFiles(e.clipboardData.files);
                 }
               }}
-              className="max-h-40 min-h-11 flex-1 resize-none bg-transparent py-2.5 pr-4 text-base leading-6 md:text-[15px] text-text outline-none placeholder:text-faint"
+              className="max-h-40 min-h-11 flex-1 resize-none bg-transparent py-2.5 pr-4 text-[16px] leading-6 md:text-[15px] text-text outline-none placeholder:text-faint"
             />
           </div>
         )}
