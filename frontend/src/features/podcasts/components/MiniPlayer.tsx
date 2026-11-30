@@ -1,11 +1,12 @@
 import * as DM from '@radix-ui/react-dropdown-menu';
 import { ChevronUp, ListMusic, Pause, Play, Redo2, SkipForward, Undo2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, type ChangeEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Menu, MenuContent, MenuLabel, MenuSeparator, MenuTrigger } from '@/components/ui/Menu';
 import { toast } from '@/components/ui/Toast';
 import { RATES, usePlayer } from '@/store/player';
 import { cn } from '@/utils/format';
+import { isChatThreadPath } from '@/hooks/useVisibleBox';
 import { saveProgressKeepalive } from '../api';
 import { AiVoiceBadge } from './AiVoiceBadge';
 import { activeIndex, formatClock } from '../helpers';
@@ -19,6 +20,7 @@ export function MiniPlayer() {
   const audio = useRef<HTMLAudioElement>(null);
   const { current, queue, playing, rate, seekTo } = usePlayer();
   const p = usePlayer.getState;
+  const inThread = isChatThreadPath(useLocation().pathname);
   const { time, duration, buffered } = usePlayerClock();
   const saver = useMemo(() => (current ? createProgressSaver(current.id) : null), [current?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -123,7 +125,11 @@ export function MiniPlayer() {
 
   return (
     <div
-      className="fixed inset-x-0 bottom-14 z-30 border-t border-border bg-surface/95 backdrop-blur md:bottom-0 md:left-16 xl:left-[272px]"
+      data-chrome-bottom
+      className={cn(
+        'fixed inset-x-0 z-30 border-t border-border bg-surface/95 backdrop-blur md:bottom-0 md:left-16 xl:left-[272px]',
+        inThread ? 'bottom-0' : 'bottom-14',
+      )}
       role="region"
       aria-label="Podcast player"
     >

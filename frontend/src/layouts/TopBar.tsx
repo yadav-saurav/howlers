@@ -13,7 +13,7 @@ import { UserMenu } from './UserMenu';
 export function TopBar({ onOpenDrawer, onOpenSearch }: { onOpenDrawer: () => void; onOpenSearch: () => void }) {
   const { isAuthed, status } = useAuth();
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-bg">
+    <header data-chrome-top className="sticky top-0 z-30 border-b border-border bg-bg">
       <div className="flex h-14 items-center gap-2 px-3 md:px-4">
         <IconButton label="Open navigation" size="sm" className="md:hidden" onClick={onOpenDrawer}>
           <MenuIcon size={19} />

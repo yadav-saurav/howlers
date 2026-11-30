@@ -139,7 +139,7 @@ export function Composer({
   const remaining = MAX_VOICE_MS - recorder.elapsedMs;
 
   return (
-    <div className="px-2 pb-2 pt-1 sm:px-3 sm:pb-3">
+    <div className="px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1 sm:px-3 sm:pb-3">
       {micError && (
         <div role="alert" className="mx-1 mb-2 flex items-start gap-2 rounded-xl bg-surface px-3 py-2 text-sm text-danger shadow-sm">
           <Mic size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
@@ -242,7 +242,7 @@ export function Composer({
                   addFiles(e.clipboardData.files);
                 }
               }}
-              className="max-h-40 min-h-11 flex-1 resize-none bg-transparent py-2.5 pr-4 text-[15px] leading-6 text-text outline-none placeholder:text-faint"
+              className="max-h-40 min-h-11 flex-1 resize-none bg-transparent py-2.5 pr-4 text-base leading-6 md:text-[15px] text-text outline-none placeholder:text-faint"
             />
           </div>
         )}

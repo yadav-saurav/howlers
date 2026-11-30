@@ -1,12 +1,15 @@
 import { Bell, Compass, Home, PlusSquare, User } from 'lucide-react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks';
 import { useUnreadCount } from '@/features/notifications/hooks';
+import { isChatThreadPath } from '@/hooks/useVisibleBox';
 import { cn } from '@/utils/format';
 
 export function MobileTabBar() {
   const { user } = useAuth();
   const unread = useUnreadCount().data?.count ?? 0;
+  // Inside a conversation the message box takes the bottom of the screen, like chat apps.
+  const inThread = isChatThreadPath(useLocation().pathname);
   const items = [
     { to: '/home', label: 'Home', icon: Home },
     { to: '/explore', label: 'Explore', icon: Compass },
@@ -14,9 +17,11 @@ export function MobileTabBar() {
     { to: user ? '/notifications' : '/login?next=/notifications', label: 'Inbox', icon: Bell, badge: unread },
     { to: user ? `/u/${user.username}` : '/login', label: 'You', icon: User },
   ];
+  if (inThread) return null;
   return (
     <nav
       aria-label="Tabs"
+      data-chrome-bottom
       className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
       <ul className="grid grid-cols-5">
