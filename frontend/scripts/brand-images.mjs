@@ -1,4 +1,4 @@
-// Renders the PNG brand assets from the wolf mark in public/favicon.svg with headless Chromium (Playwright's):
+// Renders the PNG brand assets from the pup mark in public/favicon.svg with headless Chromium (Playwright's):
 //   public/og/howlers.png             1200×630 link-preview card (Open Graph / Twitter)
 //   public/icons/icon-192.png, -512   app icons (rounded tile, "any" purpose)
 //   public/icons/maskable-512.png     full-bleed tile with the wolf inside the 80% safe zone ("maskable")
@@ -12,18 +12,20 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const favicon = readFileSync(resolve(root, 'public/favicon.svg'), 'utf8');
-const wolfPaths = favicon.match(/<g fill="url\(#g\)">([\s\S]*?)<\/g><\/svg>/)?.[1];
-if (!wolfPaths) throw new Error('Could not find the wolf paths in public/favicon.svg');
+const markInner = favicon.match(/<g id="mark">([\s\S]*)<\/g><\/svg>/)?.[1];
+if (!markInner) throw new Error('Could not find <g id="mark"> in public/favicon.svg');
+// The head outline alone, for the one-colour notification badge.
+const headPath = markInner.match(/<path d="([^"]+)"/)?.[1];
 
 const font = (pkg, file) => pathToFileURL(resolve(root, 'node_modules', pkg, 'files', file)).href;
 const unbounded = font('@fontsource/unbounded', 'unbounded-latin-700-normal.woff2');
 const inter = font('@fontsource-variable/inter', 'inter-latin-wght-normal.woff2');
 
-const gradient = (id) => `<linearGradient id="${id}" x1="0" y1="10" x2="0" y2="122" gradientUnits="userSpaceOnUse">
-  <stop offset="0" stop-color="#8e2fd0"/><stop offset=".45" stop-color="#5a6be6"/><stop offset="1" stop-color="#36dcf4"/></linearGradient>`;
+const gradient = () => '';
 
-/** The wolf on its 100×124 grid, filled with the brand gradient (or a flat colour). */
-const wolf = (fill = 'url(#g)') => `<g fill="${fill}">${wolfPaths}</g>`;
+/** The pup on its 100×92 grid (drawn into a 100×124 box so the layout maths below stays the same); or a flat silhouette. */
+const wolf = (fill) =>
+  fill ? `<g transform="translate(0 16)"><path d="${headPath}" fill="${fill}"/></g>` : `<g transform="translate(0 16)">${markInner}</g>`;
 
 /** Deterministic star field so re-rendering gives the same image. */
 function stars(n, w, h, seed = 7) {
@@ -75,7 +77,7 @@ const tile = (size, { rounded, safe }) => {
   const r = rounded ? size * 0.21 : 0;
   return `<!doctype html><html><head><style>html,body{margin:0;background:transparent}</style></head><body>
 <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-  <defs>${gradient('g')}<radialGradient id="bg" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#1b1446"/><stop offset="1" stop-color="#0a0716"/></radialGradient></defs>
+  <defs>${gradient('g')}<radialGradient id="bg" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#fffdf7"/><stop offset="1" stop-color="#f3ecdc"/></radialGradient></defs>
   <rect width="${size}" height="${size}" rx="${r}" fill="url(#bg)"/>
   <g transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${scale.toFixed(4)})">${wolf()}</g>
 </svg></body></html>`;

@@ -1,67 +1,46 @@
-import { useId } from 'react';
-
 /**
- * Howlers brand: an original front-facing tribal wolf head built from sharp shards, filled with a purple → blue → cyan
- * gradient (see docs/DESIGN_SYSTEM.md). The head is drawn as a left half plus its mirror image, so it stays exactly
- * symmetric. `HowlersMark` is the mark (optionally with the wordmark); `HowlersEmblem` adds the lettering below.
+ * Howlers brand: a friendly light-blue wolf pup's head with a chat bubble on its ear (see docs/DESIGN_SYSTEM.md).
+ * The same drawing lives in public/favicon.svg, which scripts/brand-images.mjs turns into the app icons.
+ * `HowlersMark` is the mark (optionally with the wordmark); `HowlersEmblem` adds the lettering below.
  */
 export const HOWLERS = {
   name: 'Howlers',
   tagline: 'Find your pack & howl together',
 } as const;
 
-/** Left half of the head on a 100×124 grid; mirrored around x = 50 for the right half. */
-function Half() {
+/** The pup on a 100×92 grid. Keep in step with the `<g id="mark">` in public/favicon.svg. */
+function Pup() {
   return (
     <>
-      {/* ear: thick hooked outline */}
-      <path d="M31 8 L36.5 22 L43 34.5 L38.6 33.6 L34.4 24.8 L30.4 19 L27.4 36 L32.4 41.8 L21.8 44.6 Z" />
-      {/* outer ruff sweeping down the cheek */}
-      <path d="M21.8 46.8 L13.4 54.6 L19.6 55.2 L9.8 64.6 L18 65.4 L11.2 76.4 L20.6 72.4 L17.4 84.2 L26.2 77.6 L31.8 94 L28.6 76.2 L23.6 66.4 L26.6 57.2 L31.6 51.4 Z" />
-      {/* brow shard, eye, cheek blade, muzzle side, jaw blade */}
-      <path d="M27.6 46.6 L44.6 52.6 L46.4 58.4 L41.8 56.4 L33 54.6 Z" />
-      <path d="M35.2 59 L44.4 60.6 L40.2 63.4 Z" />
-      <path d="M30.6 60.2 L38.6 66.8 L41.2 78.6 L36.2 72.6 L29.8 68.4 Z" />
-      <path d="M44.4 64.4 L47.6 66.6 L47.8 83.4 L43.6 78.4 Z" />
-      <path d="M33.6 80.8 L42.8 90.8 L48.6 99.2 L42.4 97.6 L35.4 90.2 Z" />
+      <path
+        d="M50 88 C33 88 19 82 12.5 71.5 L5 68.5 L10.8 64.5 L4.5 59.5 L11.5 57.5 C11.5 50 14 43.5 18.5 38.5 L17 13.5 C16.8 8.5 21 6.6 24.6 9.6 L38 21.4 C42.4 20.2 46.2 19.8 50 19.8 C53.8 19.8 57.6 20.2 62 21.4 L75.4 9.6 C79 6.6 83.2 8.5 83 13.5 L81.5 38.5 C86 43.5 88.5 50 88.5 57.5 L95.5 59.5 L89.2 64.5 L95 68.5 L87.5 71.5 C81 82 67 88 50 88 Z"
+        fill="#a4d8f2" stroke="#6fb4dc" strokeWidth="3.4" strokeLinejoin="round"
+      />
+      <path d="M22 16.5 L33.5 26.5 C29 28.5 25.2 32.2 22.8 36 Z" fill="#e4f5fd" />
+      <path d="M16.5 62 C18 53.5 25 49 32.5 50.5 C39.5 52 44.5 57 50 57 C55.5 57 60.5 52 67.5 50.5 C75 49 82 53.5 83.5 62 C82 76 68 84.5 50 84.5 C32 84.5 18 76 16.5 62 Z" fill="#dcf2fc" />
+      {/* chat bubble on the right ear */}
+      <path
+        d="M71.5 17 C74 13.5 78.5 11.6 82.6 12.8 C88.6 14.6 91.6 21 89.4 26.6 C87.4 31.6 81.8 34.2 76.6 32.8 L71.4 37.4 L72.4 31 C68.6 27.6 68.4 21.4 71.5 17 Z"
+        fill="#7cc0e8" stroke="#5aa6d4" strokeWidth="1.6" strokeLinejoin="round"
+      />
+      <g fill="#ffffff"><circle cx="74.8" cy="23.4" r="1.9" /><circle cx="80" cy="23.4" r="1.9" /><circle cx="85.2" cy="23.4" r="1.9" /></g>
+      <g fill="#3e6f8e"><circle cx="36" cy="61" r="5" /><circle cx="64" cy="61" r="5" /></g>
+      <g fill="#ffffff"><circle cx="37.7" cy="59.2" r="1.7" /><circle cx="65.7" cy="59.2" r="1.7" /></g>
+      <path d="M44.6 67.4 C47.8 65.8 52.2 65.8 55.4 67.4 C55.4 70.4 52.8 72.8 50 72.8 C47.2 72.8 44.6 70.4 44.6 67.4 Z" fill="#4a7e9e" />
+      <path
+        d="M50 72.6 L50 75 M42.8 74.4 C44.6 78.6 48.8 78.6 50 75 C51.2 78.6 55.4 78.6 57.2 74.4"
+        fill="none" stroke="#4a7e9e" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"
+      />
     </>
   );
 }
 
-function Wolf({ gradientId }: { gradientId: string }) {
-  return (
-    <g fill={`url(#${gradientId})`}>
-      <Half />
-      <g transform="translate(100 0) scale(-1 1)">
-        <Half />
-      </g>
-      {/* centre: forehead blaze, nose, chin chevron */}
-      <path d="M46.6 28 L53.4 28 L51.6 56 L50 60.4 L48.4 56 Z" />
-      <path d="M43.8 86 L56.2 86 L54.6 91.8 L50 94.6 L45.4 91.8 Z" />
-      <path d="M38.6 104.6 L50 115 L61.4 104.6 L58.6 110.2 L50 119.4 L41.4 110.2 Z" />
-    </g>
-  );
-}
-
-function Gradient({ id, y1 = 10, y2 = 122 }: { id: string; y1?: number; y2?: number }) {
-  return (
-    <linearGradient id={id} x1="0" y1={y1} x2="0" y2={y2} gradientUnits="userSpaceOnUse">
-      {/* Theme-aware colours from tokens.css (deeper in light mode); the fallbacks are the dark-theme originals. */}
-      <stop offset="0" style={{ stopColor: 'var(--logo-1, #8e2fd0)' }} />
-      <stop offset=".45" style={{ stopColor: 'var(--logo-2, #5a6be6)' }} />
-      <stop offset="1" style={{ stopColor: 'var(--logo-3, #36dcf4)' }} />
-    </linearGradient>
-  );
-}
-
-/** The wolf mark; pass withName for the wordmark beside it. `size` is the mark's height in px. */
+/** The pup mark; pass withName for the wordmark beside it. `size` is the mark's height in px. */
 export function HowlersMark({ size = 32, withName = false }: { size?: number; withName?: boolean }) {
-  const id = `hm-${useId().replace(/:/g, '')}`;
   return (
     <span className="inline-flex items-center gap-2">
-      <svg width={Math.round(size * 0.81)} height={size} viewBox="0 0 100 124" aria-hidden="true" focusable="false">
-        <defs><Gradient id={id} /></defs>
-        <Wolf gradientId={id} />
+      <svg width={Math.round(size * (100 / 92))} height={size} viewBox="0 0 100 92" aria-hidden="true" focusable="false">
+        <Pup />
       </svg>
       {withName ? (
         <span className="font-display text-[17px] font-extrabold uppercase tracking-tight text-text">{HOWLERS.name}</span>
@@ -72,19 +51,14 @@ export function HowlersMark({ size = 32, withName = false }: { size?: number; wi
   );
 }
 
-/** The wolf with "HOWLERS" lettered below, for large placements (footer, splash). `size` is the width in px. */
+/** The pup with "HOWLERS" lettered below, for large placements (footer, splash). `size` is the width in px. */
 export function HowlersEmblem({ size = 120 }: { size?: number }) {
-  const id = `he-${useId().replace(/:/g, '')}`;
   return (
-    <svg width={size} height={Math.round(size * 1.48)} viewBox="0 0 100 148" role="img" aria-label={`${HOWLERS.name} emblem`}>
-      <defs>
-        <Gradient id={id} />
-        <Gradient id={`${id}-t`} y1={126} y2={146} />
-      </defs>
-      <Wolf gradientId={id} />
+    <svg width={size} height={Math.round(size * 1.16)} viewBox="0 0 100 116" role="img" aria-label={`${HOWLERS.name} emblem`}>
+      <Pup />
       {/* textLength pins the lettering to the drawing's width, so wide display fonts can never clip it. */}
-      <text x="50" y="143" textAnchor="middle" textLength="88" lengthAdjust="spacingAndGlyphs"
-            fontFamily="Unbounded, 'Arial Black', Arial, sans-serif" fontWeight="800" fontSize="14" fill={`url(#${id}-t)`}>
+      <text x="50" y="112" textAnchor="middle" textLength="84" lengthAdjust="spacingAndGlyphs"
+            fontFamily="Unbounded, 'Arial Black', Arial, sans-serif" fontWeight="800" fontSize="14" fill="#6fb4dc">
         HOWLERS
       </text>
     </svg>
