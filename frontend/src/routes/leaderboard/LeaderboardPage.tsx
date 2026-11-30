@@ -8,6 +8,7 @@ import { Segmented } from '@/components/ui/Tabs';
 import { useMyCommunities } from '@/features/communities/hooks';
 import { useCommunityLeaderboard, useMemberLeaderboard } from '@/features/reputation/api';
 import { periodLabel } from '@/features/reputation/logic';
+import { Podium } from '@/features/reputation/Podium';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { PageColumns, PageHeader } from '@/layouts/PageColumns';
 
@@ -56,8 +57,15 @@ function MembersTab() {
             mascot="sleepy"
           />
         ) : (
-          <ol className="divide-y divide-border" aria-label={`Most active members for ${periodLabel(d!.period)}`}>
-            {d!.entries.map((e) => (
+          <>
+          {/* Top three as crowned medals with each member's own picture; everyone else in the list below. */}
+          <Podium
+            label={`Top members for ${periodLabel(d!.period)}`}
+            items={d!.entries.map((e) => ({ key: e.user.id, rank: e.rank, name: `u/${e.user.username}`, href: `/u/${e.user.username}`, image: e.user.avatarUrl, points: e.points }))}
+          />
+          {d!.entries.some((e) => e.rank > 3) && (
+          <ol className="divide-y divide-border border-t border-border" aria-label={`More members for ${periodLabel(d!.period)}`}>
+            {d!.entries.filter((e) => e.rank > 3).map((e) => (
               <li key={e.user.id} className="flex items-center gap-3 px-4 py-3">
                 <span
                   className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums ${MEDALS[e.rank - 1] ?? 'text-muted'}`}
@@ -81,6 +89,8 @@ function MembersTab() {
               </li>
             ))}
           </ol>
+          )}
+          </>
         )}
       </Card>
       <p className="px-4 text-xs text-faint sm:px-0">Updates as people post, comment and vote.</p>
@@ -121,8 +131,14 @@ function CommunitiesTab() {
             mascot="sleepy"
           />
         ) : (
-          <ol className="divide-y divide-border" aria-label={`Most active communities for ${periodLabel(d!.period)}`}>
-            {d!.entries.map((e) => (
+          <>
+          <Podium
+            label={`Top communities for ${periodLabel(d!.period)}`}
+            items={d!.entries.map((e) => ({ key: e.community.id, rank: e.rank, name: `c/${e.community.slug}`, href: `/c/${e.community.slug}`, image: e.community.iconUrl, points: e.points }))}
+          />
+          {d!.entries.some((e) => e.rank > 3) && (
+          <ol className="divide-y divide-border border-t border-border" aria-label={`More communities for ${periodLabel(d!.period)}`}>
+            {d!.entries.filter((e) => e.rank > 3).map((e) => (
               <li key={e.community.id} className="flex items-center gap-3 px-4 py-3">
                 <span
                   className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums ${MEDALS[e.rank - 1] ?? 'text-muted'}`}
@@ -146,6 +162,8 @@ function CommunitiesTab() {
               </li>
             ))}
           </ol>
+          )}
+          </>
         )}
       </Card>
       <p className="px-4 text-xs text-faint sm:px-0">Updates as people post, comment and vote.</p>
