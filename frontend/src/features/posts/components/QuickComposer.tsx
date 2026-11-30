@@ -66,6 +66,7 @@ export function QuickComposer({
   const create = useCreatePost();
   const upload = useUploadMedia();
   const [slug, setSlug] = useState(readLast);
+  const [open, setOpen] = useState(!!focusOnOpen);
   const [title, setTitle] = useState('');
   const [text, setText] = useState('');
   const [media, setMedia] = useState<MediaUpload[]>([]);
@@ -168,8 +169,17 @@ export function QuickComposer({
     );
   };
 
+  // Folded to a single "What's happening?" line until it's tapped; then the title and body boxes appear. It folds again
+  // when focus leaves an empty composer.
+  const expanded = open || !!title || !!text || media.length > 0 || !!poll || url !== null || upload.isPending;
+
   return (
-    <div className={cn('flex gap-3', className)}>
+    <div
+      className={cn('flex gap-3', className)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
+      }}
+    >
       {user && <Avatar src={user.avatarUrl} name={user.username} className="mt-0.5" />}
       <div className="min-w-0 flex-1">
         {/* Headline first, then the body to explain it, like Reddit. */}
@@ -180,7 +190,10 @@ export function QuickComposer({
           value={title}
           maxLength={MAX_TITLE}
           onChange={(e) => setTitle(e.target.value)}
-          onFocus={() => (lastBox.current = 'title')}
+          onFocus={() => {
+            lastBox.current = 'title';
+            setOpen(true);
+          }}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               e.preventDefault();
@@ -188,9 +201,10 @@ export function QuickComposer({
               else ta.current?.focus();
             }
           }}
-          placeholder={poll ? 'Ask a question…' : 'Title'}
+          placeholder={!expanded ? "What's happening?" : poll ? 'Ask a question…' : 'Title'}
           className="block w-full bg-transparent py-1 text-[19px] font-semibold leading-7 text-text outline-none placeholder:font-normal placeholder:text-faint"
         />
+        {expanded && <>
         <label className="sr-only" htmlFor={inputId}>Body</label>
         <textarea
           id={inputId}
@@ -208,6 +222,7 @@ export function QuickComposer({
           placeholder="Body text (optional): explain it, add details…"
           className="mt-1 block min-h-[3.25rem] w-full resize-none bg-transparent py-1 text-[16px] leading-6 text-text outline-none placeholder:text-faint md:text-[15px]"
         />
+        </>}
 
         {media.length > 0 && (
           <ul className="mt-2 flex flex-wrap gap-2" aria-label="Attached images">
@@ -278,7 +293,7 @@ export function QuickComposer({
         )}
 
         {/* Where it goes, like X's "Everyone can reply". */}
-        <div className="relative mt-2 inline-flex items-center gap-1 rounded-full text-sm font-semibold text-accent">
+        {expanded && <div className="relative mt-2 inline-flex items-center gap-1 rounded-full text-sm font-semibold text-accent">
           <Users size={15} aria-hidden="true" />
           <select
             value={slug}
@@ -289,7 +304,7 @@ export function QuickComposer({
             {communities.map((c) => <option key={c.slug} value={c.slug}>c/{c.slug}</option>)}
           </select>
           <ChevronDown size={14} className="pointer-events-none absolute right-0" aria-hidden="true" />
-        </div>
+        </div>}
 
         {error && <p role="alert" className="mt-1 text-sm text-danger">{error}</p>}
 

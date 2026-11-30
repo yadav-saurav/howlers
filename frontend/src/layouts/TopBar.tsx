@@ -1,4 +1,4 @@
-import { Menu as MenuIcon, Plus, Search } from 'lucide-react';
+import { Menu as MenuIcon, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { buttonClasses, IconButton } from '@/components/ui/Button';
 import { BrandMark } from '@/design-system/BrandMark';
@@ -31,10 +31,8 @@ export function TopBar({ onOpenDrawer, onOpenSearch }: { onOpenDrawer: () => voi
           </IconButton>
           {status === 'booting' ? null : isAuthed ? (
             <>
-              <Link to="/submit" className={buttonClasses('ghost', 'sm', 'hidden h-10 px-3 text-text sm:inline-flex')}>
-                <Plus size={20} /> Create
-              </Link>
-              <MessagesLink />
+              {/* Desktop posts from the composer at the top of the feed and opens Messages from the side menu. */}
+              <span className="md:hidden"><MessagesLink /></span>
               <NotificationBell />
               <UserMenu />
             </>
