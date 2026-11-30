@@ -7,6 +7,7 @@ import { toast } from '@/components/ui/Toast';
 import { RATES, usePlayer } from '@/store/player';
 import { cn } from '@/utils/format';
 import { isChatThreadPath } from '@/hooks/useVisibleBox';
+import { showsCreateBar } from '@/layouts/CreateBar';
 import { saveProgressKeepalive } from '../api';
 import { AiVoiceBadge } from './AiVoiceBadge';
 import { activeIndex, formatClock } from '../helpers';
@@ -20,7 +21,9 @@ export function MiniPlayer() {
   const audio = useRef<HTMLAudioElement>(null);
   const { current, queue, playing, rate, seekTo } = usePlayer();
   const p = usePlayer.getState;
-  const inThread = isChatThreadPath(useLocation().pathname);
+  const { pathname } = useLocation();
+  const inThread = isChatThreadPath(pathname);
+  const aboveCreateBar = showsCreateBar(pathname);
   const { time, duration, buffered } = usePlayerClock();
   const saver = useMemo(() => (current ? createProgressSaver(current.id) : null), [current?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -128,7 +131,7 @@ export function MiniPlayer() {
       data-chrome-bottom
       className={cn(
         'fixed inset-x-0 z-30 border-t border-border bg-surface/95 backdrop-blur md:bottom-0 md:left-16 xl:left-[272px]',
-        inThread ? 'bottom-0' : 'bottom-14',
+        inThread ? 'bottom-0' : aboveCreateBar ? 'bottom-[calc(113px+env(safe-area-inset-bottom))]' : 'bottom-14',
       )}
       role="region"
       aria-label="Podcast player"

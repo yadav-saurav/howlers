@@ -16,6 +16,7 @@ import { RightRail } from '@/layouts/RightRail';
 import type { FeedTab, TimeRange } from '@/types/api';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { qk } from '@/services/queryKeys';
+import { CreatePostCard } from '@/layouts/CreateBar';
 
 const TABS: { value: FeedTab; label: string; icon: JSX.Element; auth?: boolean }[] = [
   { value: 'popular', label: 'Hot', icon: <Flame size={15} /> },
@@ -79,6 +80,7 @@ export default function HomePage() {
   return (
     <PageColumns rail={<RightRail />}>
       <h1 className="sr-only">{tab === 'popular' ? 'Popular posts' : 'Home feed'}</h1>
+      <CreatePostCard className="mb-3" />
       <FeedControls>
         <SortMenu title="Sort by" value={tab} options={tabs} onChange={(v) => set({ tab: v })} />
         {tab === 'top' && <SortMenu title="Top posts from" value={t} options={RANGES} onChange={(v) => set({ t: v })} />}

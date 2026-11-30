@@ -1,6 +1,6 @@
 import { BarChart3, Eye, FileText, Image as ImageIcon, Link2, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button, IconButton, buttonClasses } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Display';
 import { Field, FormAlert, Input, Select } from '@/components/ui/Field';
@@ -40,7 +40,12 @@ export default function SubmitPage() {
   const mine = useMyCommunities();
   const [slug, setSlug] = useState(routeSlug ?? '');
   const community = useCommunity(slug);
-  const [type, setType] = useState<PostType>('TEXT');
+  // The create box can open the form on a kind of post: /submit?type=image|link|poll.
+  const [params] = useSearchParams();
+  const [type, setType] = useState<PostType>(() => {
+    const wanted = params.get('type')?.toUpperCase();
+    return TYPES.find((t) => t.value === wanted)?.value ?? 'TEXT';
+  });
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [url, setUrl] = useState('');

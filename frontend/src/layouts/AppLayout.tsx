@@ -7,6 +7,7 @@ import { DemoNotice } from '@/features/demo/DemoNotice';
 import { SearchBox } from '@/features/search/components/SearchBox';
 import { LeftNav } from './LeftNav';
 import { MobileTabBar } from './MobileTabBar';
+import { MobileCreateBar, showsCreateBar } from './CreateBar';
 import { usePlayer } from '@/store/player';
 import { cn } from '@/utils/format';
 import { TopBar } from './TopBar';
@@ -79,6 +80,7 @@ export function AppLayout() {
   }, [pathname]);
 
   const hasPlayer = usePlayer((s) => s.current != null);
+  const createBar = showsCreateBar(pathname);
 
   return (
     <div className="min-h-screen">
@@ -92,10 +94,12 @@ export function AppLayout() {
           <div className="xl:hidden"><LeftNav compact /></div>
           <div className="hidden xl:block"><LeftNav /></div>
         </aside>
-        <main id="main" tabIndex={-1} className={cn('min-w-0 flex-1 focus:outline-none', hasPlayer ? 'pb-40 md:pb-24' : 'pb-20 md:pb-10')}>
+        <main id="main" tabIndex={-1} className={cn('min-w-0 flex-1 focus:outline-none', // Room at the bottom on phones for the tab bar, the create bar and the player.
+          hasPlayer ? (createBar ? 'pb-56 md:pb-24' : 'pb-40 md:pb-24') : createBar ? 'pb-36 md:pb-10' : 'pb-20 md:pb-10')}>
           <Outlet />
         </main>
       </div>
+      <MobileCreateBar />
       <MobileTabBar />
       <Drawer open={drawer} onOpenChange={setDrawer} />
       <MobileSearch open={search} onOpenChange={setSearch} />

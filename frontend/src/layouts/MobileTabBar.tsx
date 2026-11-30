@@ -1,4 +1,4 @@
-import { Bell, Compass, Home, PlusSquare, User } from 'lucide-react';
+import { Bell, Compass, Home, User } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks';
 import { useUnreadCount } from '@/features/notifications/hooks';
@@ -13,7 +13,6 @@ export function MobileTabBar() {
   const items = [
     { to: '/home', label: 'Home', icon: Home },
     { to: '/explore', label: 'Explore', icon: Compass },
-    { to: user ? '/submit' : '/login?next=/submit', label: 'Create', icon: PlusSquare },
     { to: user ? '/notifications' : '/login?next=/notifications', label: 'Inbox', icon: Bell, badge: unread },
     { to: user ? `/u/${user.username}` : '/login', label: 'You', icon: User },
   ];
@@ -24,7 +23,7 @@ export function MobileTabBar() {
       data-chrome-bottom
       className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
-      <ul className="grid grid-cols-5">
+      <ul className="grid grid-cols-4">
         {items.map(({ to, label, icon: Icon, badge }) => (
           <li key={label}>
             <NavLink
