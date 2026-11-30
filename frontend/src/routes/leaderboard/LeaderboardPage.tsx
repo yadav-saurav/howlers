@@ -8,6 +8,7 @@ import { Segmented } from '@/components/ui/Tabs';
 import { useMyCommunities } from '@/features/communities/hooks';
 import { useCommunityLeaderboard, useMemberLeaderboard } from '@/features/reputation/api';
 import { periodLabel } from '@/features/reputation/logic';
+import { CommunityRanking } from '@/features/reputation/CommunityRanking';
 import { Podium } from '@/features/reputation/Podium';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { PageColumns, PageHeader } from '@/layouts/PageColumns';
@@ -131,39 +132,10 @@ function CommunitiesTab() {
             mascot="sleepy"
           />
         ) : (
-          <>
-          <Podium
-            label={`Top communities for ${periodLabel(d!.period)}`}
-            items={d!.entries.map((e) => ({ key: e.community.id, rank: e.rank, name: `c/${e.community.slug}`, href: `/c/${e.community.slug}`, image: e.community.iconUrl, points: e.points }))}
+          <CommunityRanking
+            label={`Most active communities for ${periodLabel(d!.period)}`}
+            rows={d!.entries.map((e) => ({ id: e.community.id, rank: e.rank, slug: e.community.slug, iconUrl: e.community.iconUrl, points: e.points, activeMembers: e.activeMembers, posts: e.posts, comments: e.comments }))}
           />
-          {d!.entries.some((e) => e.rank > 3) && (
-          <ol className="divide-y divide-border border-t border-border" aria-label={`More communities for ${periodLabel(d!.period)}`}>
-            {d!.entries.filter((e) => e.rank > 3).map((e) => (
-              <li key={e.community.id} className="flex items-center gap-3 px-4 py-3">
-                <span
-                  className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums ${MEDALS[e.rank - 1] ?? 'text-muted'}`}
-                  aria-label={`Rank ${e.rank}`}
-                >
-                  {e.rank}
-                </span>
-                <Avatar src={e.community.iconUrl} name={e.community.slug} size="md" />
-                <div className="min-w-0 flex-1">
-                  <Link to={`/c/${e.community.slug}`} className="inline-flex min-h-6 max-w-full items-center truncate text-sm font-semibold hover:underline">
-                    c/{e.community.slug}
-                  </Link>
-                  <p className="text-xs text-muted">
-                    {e.activeMembers} active {e.activeMembers === 1 ? 'member' : 'members'} · {e.posts} {e.posts === 1 ? 'post' : 'posts'} · {e.comments} {e.comments === 1 ? 'comment' : 'comments'} · {e.upvotes} {e.upvotes === 1 ? 'upvote' : 'upvotes'}
-                  </p>
-                </div>
-                <span className="shrink-0 text-right">
-                  <span className="block text-lg font-bold tabular-nums text-accent">{e.points}</span>
-                  <span className="block text-[11px] text-muted">points</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-          )}
-          </>
         )}
       </Card>
       <p className="px-4 text-xs text-faint sm:px-0">Updates as people post, comment and vote.</p>

@@ -10,7 +10,7 @@ import { cn } from '@/utils/format';
  */
 type Metal = { hi: string; mid: string; lo: string; pill: string; pillText: string; text: string; glow: string };
 
-const METALS: Record<1 | 2 | 3, Metal> = {
+export const METALS: Record<1 | 2 | 3, Metal> = {
   1: { hi: '#fff1a8', mid: '#f5c542', lo: '#b07a10', pill: '#5c3f0b', pillText: '#ffe7a3', text: '#f5c542', glow: 'rgb(245 197 66 / 0.35)' },
   2: { hi: '#ffffff', mid: '#c6ccd6', lo: '#78818f', pill: '#353a44', pillText: '#eef1f6', text: '#c6ccd6', glow: 'rgb(198 204 214 / 0.18)' },
   3: { hi: '#ffd2ae', mid: '#d98c4f', lo: '#86461c', pill: '#52290f', pillText: '#ffd6b8', text: '#e39a62', glow: 'rgb(217 140 79 / 0.2)' },
@@ -32,7 +32,7 @@ function laurel(side: -1 | 1) {
   return leaves;
 }
 
-function Medal({ rank, image, name, size }: { rank: 1 | 2 | 3; image?: string | null; name: string; size: number }) {
+export function Medal({ rank, image, name, size }: { rank: 1 | 2 | 3; image?: string | null; name: string; size: number }) {
   const m = METALS[rank];
   const id = `md-${useId().replace(/:/g, '')}`;
   const initial = name.replace(/^[cu]\//, '').charAt(0).toUpperCase();
