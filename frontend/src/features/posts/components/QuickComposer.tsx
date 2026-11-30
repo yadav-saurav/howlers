@@ -13,8 +13,8 @@ import type { PostType } from '@/types/api';
 import { cn } from '@/utils/format';
 
 /**
- * A small, X-style way to post: one box, a few icons, Post. The first line becomes the title and the rest the text,
- * so there is no separate title field. The full form (/submit) is still there for tags and rich text.
+ * A small way to post, like Reddit's composer with X's lightness: a headline, an optional body to explain it, a few
+ * icons, Post. The full form (/submit) is still there for tags and rich text.
  */
 export type ComposerMode = 'text' | 'image' | 'poll' | 'link';
 
@@ -25,19 +25,10 @@ const LAST_KEY = 'howlers:last-community';
 
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/** "First line\nmore text" → a title and simple paragraphs. A first line over the title limit spills into the text. */
-export function splitPost(text: string): { title: string; bodyHtml?: string } {
-  const trimmed = text.trim();
-  const nl = trimmed.indexOf('\n');
-  let title = (nl === -1 ? trimmed : trimmed.slice(0, nl)).trim();
-  let rest = nl === -1 ? '' : trimmed.slice(nl + 1);
-  if (title.length > MAX_TITLE) {
-    rest = `${title.slice(MAX_TITLE)}\n${rest}`;
-    title = title.slice(0, MAX_TITLE);
-  }
-  const paras = rest.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
-  const bodyHtml = paras.length ? paras.map((p) => `<p>${escapeHtml(p).replace(/\n/g, '<br>')}</p>`).join('') : undefined;
-  return { title, bodyHtml };
+/** Plain body text → simple paragraphs (a blank line starts a new one). Empty text gives no body. */
+export function bodyToHtml(text: string): string | undefined {
+  const paras = text.trim().split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+  return paras.length ? paras.map((p) => `<p>${escapeHtml(p).replace(/\n/g, '<br>')}</p>`).join('') : undefined;
 }
 
 function readLast(): string {
@@ -75,12 +66,16 @@ export function QuickComposer({
   const create = useCreatePost();
   const upload = useUploadMedia();
   const [slug, setSlug] = useState(readLast);
+  const [title, setTitle] = useState('');
   const [text, setText] = useState('');
   const [media, setMedia] = useState<MediaUpload[]>([]);
   const [poll, setPoll] = useState<string[] | null>(initialMode === 'poll' ? ['', ''] : null);
   const [url, setUrl] = useState<string | null>(initialMode === 'link' ? '' : null);
   const [error, setError] = useState<string | null>(null);
   const ta = useRef<HTMLTextAreaElement>(null);
+  const titleInput = useRef<HTMLInputElement>(null);
+  // Emoji go into whichever box was used last.
+  const lastBox = useRef<'title' | 'body'>('title');
   const files = useRef<HTMLInputElement>(null);
   const linkInput = useRef<HTMLInputElement>(null);
   const inputId = useId();
@@ -95,7 +90,7 @@ export function QuickComposer({
   useEffect(() => {
     if (initialMode === 'image') files.current?.click();
     if (initialMode === 'link') linkInput.current?.focus();
-    else if (focusOnOpen) ta.current?.focus();
+    else if (focusOnOpen) titleInput.current?.focus();
   }, [initialMode, focusOnOpen]);
 
   // The box grows with the text, like X.
@@ -117,11 +112,12 @@ export function QuickComposer({
   }
 
   const type: PostType = poll ? 'POLL' : url !== null ? 'LINK' : media.length ? 'IMAGE' : 'TEXT';
-  const { title, bodyHtml } = splitPost(text);
+  const headline = title.trim();
+  const bodyHtml = bodyToHtml(text);
   const pollOptions = (poll ?? []).map((o) => o.trim()).filter(Boolean);
   const urlOk = url === null || /^https?:\/\/\S+\.\S+/.test(url.trim());
   const ready =
-    !!slug && !!title && urlOk && (type !== 'POLL' || pollOptions.length >= 2) && !upload.isPending && !create.isPending;
+    !!slug && !!headline && urlOk && (type !== 'POLL' || pollOptions.length >= 2) && !upload.isPending && !create.isPending;
 
   const addFiles = (list: FileList | null) => {
     for (const f of Array.from(list ?? []).slice(0, MAX_IMAGES - media.length)) {
@@ -134,6 +130,7 @@ export function QuickComposer({
   };
 
   const reset = () => {
+    setTitle('');
     setText('');
     setMedia([]);
     setPoll(null);
@@ -152,7 +149,7 @@ export function QuickComposer({
       {
         communitySlug: slug,
         type,
-        title,
+        title: headline,
         bodyHtml,
         url: type === 'LINK' ? url!.trim() : undefined,
         mediaIds: type === 'IMAGE' ? media.map((m) => m.id) : undefined,
@@ -175,21 +172,41 @@ export function QuickComposer({
     <div className={cn('flex gap-3', className)}>
       {user && <Avatar src={user.avatarUrl} name={user.username} className="mt-0.5" />}
       <div className="min-w-0 flex-1">
-        <label className="sr-only" htmlFor={inputId}>What's happening?</label>
+        {/* Headline first, then the body to explain it, like Reddit. */}
+        <label className="sr-only" htmlFor={`${inputId}-title`}>Title</label>
+        <input
+          id={`${inputId}-title`}
+          ref={titleInput}
+          value={title}
+          maxLength={MAX_TITLE}
+          onChange={(e) => setTitle(e.target.value)}
+          onFocus={() => (lastBox.current = 'title')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              if (e.metaKey || e.ctrlKey) submit();
+              else ta.current?.focus();
+            }
+          }}
+          placeholder={poll ? 'Ask a question…' : 'Title'}
+          className="block w-full bg-transparent py-1 text-[19px] font-semibold leading-7 text-text outline-none placeholder:font-normal placeholder:text-faint"
+        />
+        <label className="sr-only" htmlFor={inputId}>Body</label>
         <textarea
           id={inputId}
           ref={ta}
-          rows={1}
+          rows={2}
           value={text}
           onChange={(e) => setText(e.target.value)}
+          onFocus={() => (lastBox.current = 'body')}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
               e.preventDefault();
               submit();
             }
           }}
-          placeholder={poll ? 'Ask a question…' : "What's happening?"}
-          className="block w-full resize-none bg-transparent py-1.5 text-[19px] leading-7 text-text outline-none placeholder:text-faint"
+          placeholder="Body text (optional): explain it, add details…"
+          className="mt-1 block min-h-[3.25rem] w-full resize-none bg-transparent py-1 text-[16px] leading-6 text-text outline-none placeholder:text-faint md:text-[15px]"
         />
 
         {media.length > 0 && (
@@ -287,11 +304,17 @@ export function QuickComposer({
           <button type="button" aria-label="Add a link" title="Link" className={iconBtn} disabled={media.length > 0 || !!poll} onClick={() => setUrl((u) => (u === null ? '' : null))} aria-pressed={url !== null}>
             <Link2 size={19} />
           </button>
-          <EmojiButton size={19} className={iconBtn} onPick={(emoji) => setText((t) => insertAtCaret(ta.current, t, emoji))} />
-          {text.length > MAX_TITLE - 40 && !text.includes('\n') && (
-            <span className={cn('ml-2 text-xs tabular-nums', text.trim().length > MAX_TITLE ? 'text-warning' : 'text-faint')} title="The first line is the title; the rest becomes the text">
-              {Math.max(0, MAX_TITLE - text.trim().length)}
-            </span>
+          <EmojiButton
+            size={19}
+            className={iconBtn}
+            onPick={(emoji) =>
+              lastBox.current === 'title'
+                ? setTitle((t) => insertAtCaret(titleInput.current, t, emoji).slice(0, MAX_TITLE))
+                : setText((t) => insertAtCaret(ta.current, t, emoji))
+            }
+          />
+          {title.length > MAX_TITLE - 40 && (
+            <span className="ml-2 text-xs tabular-nums text-faint" title="Characters left in the title">{MAX_TITLE - title.length}</span>
           )}
           <button
             type="button"
